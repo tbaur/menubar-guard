@@ -57,12 +57,12 @@ These are set on GitHub and are required for the flow above.
 - **A pull request is required before merging**, with 0 required approvals. This also applies to admins.
 - **Linear history is required**, which matches squash merges.
 - **Force-pushes and deletions are blocked.**
-- **No status checks are required.** The Release PR's checks wait for approval, so a required check would block the Release PR until someone approves it.
+- **`build-and-test` and `lint` must pass.** Both come from `test.yml`, are tied to GitHub Actions, and do not need the branch to be up to date with `main`. On the Release PR they stay pending until you approve them, and the merge button stays blocked until they pass. CodeQL is not required, because it runs only when the Swift sources, the `Makefile` or a workflow change.
 
 ### Merging
 
 - **Squash merging only.** Merge commits and rebase merging are off.
-- **The squash commit title is the PR title**, so release-please reads the Conventional Commit title.
+- **The squash commit's title is the PR title, and its body is empty**, so release-please reads the Conventional Commit title. Add a body only for a `Release-As:` or `BREAKING CHANGE:` footer.
 - **Head branches are deleted after merge.**
 
 ### Actions permissions
