@@ -23,7 +23,7 @@ all: test build
 
 help:
 	@echo "make build       compile $(BUILD)/$(BIN)"
-	@echo "make test        compile and run the unit tests"
+	@echo "make test        run the unit tests, and check that the build refuses injected code"
 	@echo "make check       print what the program sees right now (needs the permission for your terminal)"
 	@echo "make agent       build and lint the login agent file in $(BUILD)/ without installing it"
 	@echo "make install     test, build, copy to PREFIX, load the login agent, wait for the permission"
@@ -40,8 +40,14 @@ help:
 
 build: $(BUILD)/$(BIN)
 
+# The program holds the Accessibility permission, so it is signed with the
+# hardened runtime, and macOS then refuses libraries injected through
+# DYLD_INSERT_LIBRARIES. It needs no entitlements. The build lands under its
+# final name only once it is signed.
 $(BUILD)/$(BIN): $(CORE) $(PLATFORM) Makefile | $(BUILD)
-	swiftc $(SWIFTFLAGS) -o $@ $(CORE) $(PLATFORM)
+	swiftc $(SWIFTFLAGS) -o $@.unsigned $(CORE) $(PLATFORM)
+	codesign --force --sign - --options runtime $@.unsigned
+	mv -f $@.unsigned $@
 
 $(BUILD)/tests: $(CORE) Tests/main.swift Makefile | $(BUILD)
 	swiftc $(SWIFTFLAGS) -o $@ $(CORE) Tests/main.swift
@@ -49,8 +55,9 @@ $(BUILD)/tests: $(CORE) Tests/main.swift Makefile | $(BUILD)
 $(BUILD):
 	mkdir -p $@
 
-test: $(BUILD)/tests
+test: $(BUILD)/tests $(BUILD)/$(BIN)
 	./$(BUILD)/tests
+	sh scripts/check-hardened.sh $(BUILD)/$(BIN)
 
 check: $(BUILD)/$(BIN)
 	./$(BUILD)/$(BIN) --check --margin '$(MARGIN)'

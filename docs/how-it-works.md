@@ -93,4 +93,6 @@ The program writes line-buffered output, so that each line reaches the launchd l
 
 Every decision lives in the pure files: `Geometry.swift`, `State.swift`, `Options.swift` and `Describe.swift`. They use only CoreGraphics geometry types and Foundation formatting, and `Tests/main.swift` tests them directly. That covers the strip math, the Shift bypass, full-screen detection, the hold, the reasons to stay off, tap health, option parsing and every log format.
 
+`make test` also checks the build itself. `scripts/check-hardened.sh` confirms that the program is signed with the hardened runtime, then starts it with a test library in `DYLD_INSERT_LIBRARIES` and fails if that library runs. It first runs an unhardened copy with the same library, so the check fails if it cannot see an injection at all.
+
 `Platform.swift` and `main.swift` only feed real values into those decisions and act on the results. They cannot run in a test, because the event tap needs a real login session and the permission. Use `--check` and `--verbose` to see what the program sees on a real Mac.
