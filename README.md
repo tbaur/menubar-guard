@@ -45,6 +45,8 @@ To remove it, run `make uninstall`, then turn it off in Device Control and Data 
 
 The program needs the Accessibility permission, which macOS 27 lists under Device Control and Data Access. It uses it to read the size, position and full-screen state of Screen Sharing's windows, and to move pointer events out of the top strip. It does not record the screen, read keystrokes, read files or use the network.
 
+The build is signed with the hardened runtime, so macOS refuses to load other code into it while System Integrity Protection is on, as it is by default. Without that, any program running as you could add a library to the login agent and use this permission without macOS asking. `make test` checks the signature and tries such an injection.
+
 macOS gives the permission to whatever starts the program. For the login agent, that is the installed binary. When you run it from Terminal, including `make check`, that is Terminal. The login agent does not need Terminal's grant.
 
 If the agent is ever left waiting for the permission, it notices the grant within a second or two and restarts itself in place. If it keeps waiting even though the switch is on, the entry is probably from an earlier build. Remove it with **–**, add the binary again with **+**, then run `make restart`.
@@ -97,7 +99,7 @@ Only one copy runs at a time. A second copy waits until the first one exits.
 ## Development
 
 ```bash
-make test     # unit tests for the pure logic
+make test     # unit tests for the pure logic, and the signing check
 make build    # .build/menubar-guard
 make agent    # build and lint the login agent file without installing it
 make clean
@@ -107,7 +109,7 @@ CI runs the tests, the build, command-line and install-setting checks, the login
 
 Changes reach `main` through pull requests with Conventional Commit titles, and release-please turns them into releases. See [RELEASING.md](RELEASING.md).
 
-The pure logic lives in `Sources/Geometry.swift`, `State.swift`, `Options.swift` and `Describe.swift`, and `Tests/main.swift` tests it without XCTest. `Sources/Platform.swift` holds the macOS calls, and `Sources/main.swift` holds the monitor loop and the command line. `scripts/await-permission.sh` is the permission step of `make install`. [docs/how-it-works.md](docs/how-it-works.md) explains the design and each safeguard.
+The pure logic lives in `Sources/Geometry.swift`, `State.swift`, `Options.swift` and `Describe.swift`, and `Tests/main.swift` tests it without XCTest. `Sources/Platform.swift` holds the macOS calls, and `Sources/main.swift` holds the monitor loop and the command line. `scripts/await-permission.sh` is the permission step of `make install`, and `scripts/check-hardened.sh` checks that a build refuses injected libraries. [docs/how-it-works.md](docs/how-it-works.md) explains the design and each safeguard.
 
 ## License
 
