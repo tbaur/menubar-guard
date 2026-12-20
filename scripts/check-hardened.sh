@@ -9,7 +9,8 @@
 # This builds a library that prints a marker when it loads. It first runs
 # an unhardened copy of the program with that library, to show that the
 # check can see an injection on this Mac. Then it runs the build itself and
-# fails if the marker appears.
+# fails if the marker appears. That test needs System Integrity Protection
+# on, and without it only the signature is checked.
 #
 # Usage: check-hardened.sh BINARY
 
@@ -30,6 +31,17 @@ if ! codesign --display --verbose "$bin" 2>&1 | grep -Eq '^CodeDirectory .*flags
     echo "error: $bin is not signed with the hardened runtime" >&2
     exit 1
 fi
+
+# With System Integrity Protection off, macOS honors DYLD_INSERT_LIBRARIES
+# even in a hardened program, so an injection test cannot pass there. GitHub's
+# macOS runners have it off. Only the signature can be checked on such a Mac.
+case $(csrutil status 2>/dev/null || true) in
+    *"status: enabled."*) ;;
+    *)
+        echo "$bin is signed with the hardened runtime. System Integrity Protection is not fully on here, so the injection test was skipped."
+        exit 0
+        ;;
+esac
 
 printf '%s\n' \
     '#include <stdio.h>' \

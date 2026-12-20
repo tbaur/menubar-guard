@@ -45,7 +45,7 @@ To remove it, run `make uninstall`, then turn it off in Device Control and Data 
 
 The program needs the Accessibility permission, which macOS 27 lists under Device Control and Data Access. It uses it to read the size, position and full-screen state of Screen Sharing's windows, and to move pointer events out of the top strip. It does not record the screen, read keystrokes, read files or use the network.
 
-The build is signed with the hardened runtime, so macOS refuses to load other code into it. Without that, any program running as you could add a library to the login agent and use this permission without macOS asking. `make test` checks the signature and tries such an injection.
+The build is signed with the hardened runtime, so macOS refuses to load other code into it while System Integrity Protection is on, as it is by default. Without that, any program running as you could add a library to the login agent and use this permission without macOS asking. `make test` checks the signature and tries such an injection.
 
 macOS gives the permission to whatever starts the program. For the login agent, that is the installed binary. When you run it from Terminal, including `make check`, that is Terminal. The login agent does not need Terminal's grant.
 
