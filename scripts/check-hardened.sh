@@ -1,4 +1,10 @@
 #!/bin/sh
+#
+# Copyright (c) 2026 tbaur
+#
+# Licensed under the Apache License, Version 2.0
+# See LICENSE file for full license text
+
 # Check that a build of the program refuses injected libraries.
 #
 # The program holds the Accessibility permission. Without the hardened

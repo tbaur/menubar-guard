@@ -1,4 +1,10 @@
 #!/bin/sh
+#
+# Copyright (c) 2026 tbaur
+#
+# Licensed under the Apache License, Version 2.0
+# See LICENSE file for full license text
+
 # Called by `make install` after the login agent is loaded. Waits for the agent
 # to report in. If it is waiting for the permission, asks the user to turn it
 # on, then waits for the agent to start with it. The agent restarts itself in
