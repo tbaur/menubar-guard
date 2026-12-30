@@ -1,3 +1,8 @@
+// Copyright (c) 2026 tbaur
+//
+// Licensed under the Apache License, Version 2.0
+// See LICENSE file for full license text
+
 /// What one look at Screen Sharing found.
 enum Sighting: Equatable, Sendable {
     /// Another app, or no app, is in front.
