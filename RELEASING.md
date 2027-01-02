@@ -57,7 +57,7 @@ These are set on GitHub and are required for the flow above.
 - **A pull request is required before merging**, with 0 required approvals. This also applies to admins.
 - **Linear history is required**, which matches squash merges.
 - **Force-pushes and deletions are blocked.**
-- **`build-and-test` and `lint` must pass.** Both come from `test.yml`, are tied to GitHub Actions, and need the branch to be up to date with `main`. When `main` has moved, run `gh pr update-branch <PR>` and wait for the checks again. On the Release PR they stay pending until you approve them, and the merge button stays blocked until they pass. CodeQL is not required, because it runs only when the Swift sources, the `Makefile` or a workflow change.
+- **`Tests passed` must pass.** It comes from `test.yml`, and it's green only when `build-and-test` and `lint` are. If you add a job there that has to pass, add it to the `needs` of `tests-passed` too. The check is tied to GitHub Actions, and the branch has to be up to date with `main`. When `main` has moved, run `gh pr update-branch <PR>` and wait for the checks again. On the Release PR it stays pending until you approve the runs, and the merge button stays blocked until it passes. CodeQL is not required, because it runs only when the Swift sources, the `Makefile` or a workflow change.
 
 ### Merging
 
